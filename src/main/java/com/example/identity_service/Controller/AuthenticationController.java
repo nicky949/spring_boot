@@ -7,11 +7,19 @@ import com.example.identity_service.Exception.ErrorCode;
 import com.example.identity_service.Service.AuthenticationService;
 import com.example.identity_service.dto.request.ApiRespone;
 import com.example.identity_service.dto.request.AuthenticationRequest;
+import com.example.identity_service.dto.request.IntrospectRequest;
 import com.example.identity_service.dto.respone.AuthenticationRespone;
+import com.example.identity_service.dto.respone.IntrospecRespone;
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.KeyLengthException;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+
+import java.lang.module.ModuleDescriptor.Builder;
+import java.text.ParseException;
+
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -23,24 +31,34 @@ public class AuthenticationController {
 
     AuthenticationService authenticationService;
 
-    @PostMapping("/log-in")
-    public ApiRespone<AuthenticationRespone> authenticate(@RequestBody AuthenticationRequest request) {
+    @PostMapping("/token")
+    public ApiRespone<AuthenticationRespone> authenticate(@RequestBody AuthenticationRequest request)
+            throws KeyLengthException, JOSEException {
         // TODO: process POST request
-        boolean result = authenticationService.authenticate(request);
-         
+        AuthenticationRespone result = authenticationService.authenticate(request);
+
         AuthenticationRespone authResp = AuthenticationRespone.builder()
-            .authenticated(result)
-            .build();
+                .token(result.getToken())
+                .authenticated(true)
+                .build();
 
         ApiRespone<AuthenticationRespone> apiRespone = ApiRespone.<AuthenticationRespone>builder()
-            .code(ErrorCode.SIGNIN_SUCCESS.getCode())
-            .message(ErrorCode.SIGNIN_SUCCESS.getMessage())
-            .result(authResp)
-        .build();
-
-        
+                .code(ErrorCode.SIGNIN_SUCCESS.getCode())
+                .message(ErrorCode.SIGNIN_SUCCESS.getMessage())
+                .result(authResp)
+                .build();
 
         return apiRespone;
+    }
+
+    @PostMapping("/introspect")
+    public ApiRespone<IntrospecRespone> postMethodName(@RequestBody IntrospectRequest request) throws JOSEException, ParseException {
+        var result= authenticationService.introspect(request);
+        
+        return ApiRespone.<IntrospecRespone>builder()
+            .result(result)
+        .build();
+       
     }
 
 }
