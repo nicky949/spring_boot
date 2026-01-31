@@ -1,0 +1,67 @@
+package com.example.identity_service.Service;
+
+import java.util.List;
+
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.function.EntityResponse;
+ 
+import com.example.identity_service.Entity.User;
+import com.example.identity_service.Exception.AppException;
+import com.example.identity_service.Exception.ErrorCode;
+import com.example.identity_service.Repository.UserRepository;
+import com.example.identity_service.dto.request.UserCreationRequest;
+import com.example.identity_service.dto.request.UserUpdateRequest;
+import com.example.identity_service.dto.respone.UserRespone;
+import com.example.identity_service.mapper.UserMapper;
+
+@Service
+public class UserService {
+
+    private UserRepository userRepository;
+    private UserMapper userMapper;
+
+    public UserService(UserRepository userRepository, UserMapper userMapper) {
+        this.userRepository = userRepository;
+        this.userMapper = userMapper;
+    }
+
+    public UserRespone createRequest(UserCreationRequest request) {
+
+        if (userRepository.existsByUsername(request.getUsername())) {
+            throw new AppException(ErrorCode.USER_EXISTED);
+        }
+        User user = userMapper.toUser(request);
+        PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
+        String encodedPassword = passwordEncoder.encode(user.getPassword());
+        user.setPassword(encodedPassword);
+        return userMapper.toUserRespone(userRepository.save(user)) ;
+
+    }
+
+    public List<User> getUsers() {
+
+        return userRepository.findAll();
+    }
+
+    public UserRespone getUser(String id) {
+        return userMapper.toUserRespone(userRepository.findById(id).orElseThrow(() -> new RuntimeException("user not found")));
+    }
+
+    public UserRespone updateUser(String id, UserUpdateRequest request) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("user not found"));
+
+        
+        userMapper.updateUser(user,request);
+
+        return userMapper.toUserRespone(userRepository.save(user));
+    }
+
+    public void deteleUser(String id) {
+        if (userRepository.existsById(id)) {
+            userRepository.deleteById(id);
+        }
+    }
+}
