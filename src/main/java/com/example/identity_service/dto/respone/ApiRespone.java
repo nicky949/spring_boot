@@ -1,4 +1,4 @@
-package com.example.identity_service.dto.request;
+package com.example.identity_service.dto.respone;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 

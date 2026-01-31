@@ -4,12 +4,14 @@ import com.example.identity_service.Entity.User;
 import com.example.identity_service.dto.request.UserCreationRequest;
 import com.example.identity_service.dto.request.UserUpdateRequest;
 import com.example.identity_service.dto.respone.UserRespone;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import javax.annotation.processing.Generated;
 import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-01-31T20:22:27+0700",
+    date = "2026-01-31T21:30:28+0700",
     comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.45.0.v20260129-1008, environment: Java 21.0.9 (Eclipse Adoptium)"
 )
 @Component
@@ -21,15 +23,15 @@ public class UserMapperImpl implements UserMapper {
             return null;
         }
 
-        User user = new User();
+        User.UserBuilder user = User.builder();
 
-        user.setUsername( request.getUsername() );
-        user.setPassword( request.getPassword() );
-        user.setFistName( request.getFistName() );
-        user.setLastName( request.getLastName() );
-        user.setDob( request.getDob() );
+        user.username( request.getUsername() );
+        user.password( request.getPassword() );
+        user.fistName( request.getFistName() );
+        user.lastName( request.getLastName() );
+        user.dob( request.getDob() );
 
-        return user;
+        return user.build();
     }
 
     @Override
@@ -54,11 +56,14 @@ public class UserMapperImpl implements UserMapper {
 
         UserRespone.UserResponeBuilder userRespone = UserRespone.builder();
 
-        userRespone.dob( user.getDob() );
+        userRespone.username( user.getUsername() );
         userRespone.fistName( user.getFistName() );
         userRespone.lastName( user.getLastName() );
-        userRespone.password( user.getPassword() );
-        userRespone.username( user.getUsername() );
+        userRespone.dob( user.getDob() );
+        Set<String> set = user.getRoles();
+        if ( set != null ) {
+            userRespone.roles( new LinkedHashSet<String>( set ) );
+        }
 
         return userRespone.build();
     }

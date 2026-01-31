@@ -5,9 +5,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.identity_service.Exception.ErrorCode;
 import com.example.identity_service.Service.AuthenticationService;
-import com.example.identity_service.dto.request.ApiRespone;
 import com.example.identity_service.dto.request.AuthenticationRequest;
 import com.example.identity_service.dto.request.IntrospectRequest;
+import com.example.identity_service.dto.respone.ApiRespone;
 import com.example.identity_service.dto.respone.AuthenticationRespone;
 import com.example.identity_service.dto.respone.IntrospecRespone;
 import com.nimbusds.jose.JOSEException;

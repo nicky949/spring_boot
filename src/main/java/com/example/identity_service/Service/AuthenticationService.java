@@ -3,13 +3,18 @@ package com.example.identity_service.Service;
 import java.text.ParseException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Collection;
 import java.util.Date;
+import java.util.StringJoiner;
+
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
+import com.example.identity_service.Entity.User;
 import com.example.identity_service.Exception.AppException;
 import com.example.identity_service.Exception.ErrorCode;
 import com.example.identity_service.Repository.UserRepository;
@@ -52,7 +57,7 @@ public class AuthenticationService {
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
-        var token = generateToken(request.getUsername());
+        var token = generateToken(user);
         AuthenticationRespone authenticationRespone = AuthenticationRespone.builder()
                 .token(token)
                 .authenticated(true)
@@ -60,16 +65,16 @@ public class AuthenticationService {
         return authenticationRespone;
     }
 
-    public String generateToken(String username) throws KeyLengthException, JOSEException {
+    public String generateToken(User user) throws KeyLengthException, JOSEException {
         JWSHeader header = new JWSHeader(JWSAlgorithm.HS512);
 
         JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
-                .subject(username)
+                .subject(user.getUsername())
                 .issuer("dev")
                 .issueTime(new Date())
                 .expirationTime(new Date(
                         Instant.now().plus(1, ChronoUnit.HOURS).toEpochMilli()))
-                .claim("customClaim", "Custom")
+                .claim("scope", buildScope(user))
                 .build();
 
         Payload payload = new Payload(jwtClaimsSet.toJSONObject());
@@ -95,5 +100,13 @@ public class AuthenticationService {
                 .build();
         return introspecRespone;
 
+    }
+
+    private String buildScope(User user){
+        StringJoiner stringJoiner = new StringJoiner(" ");
+        if(CollectionUtils.isEmpty(user.getRoles())){
+            user.getRoles().forEach( stringJoiner::add);
+        }
+        return stringJoiner.toString();
     }
 }

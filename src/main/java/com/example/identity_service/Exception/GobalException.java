@@ -5,7 +5,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
-import com.example.identity_service.dto.request.ApiRespone;
+import com.example.identity_service.dto.respone.ApiRespone;
 
 @ControllerAdvice
 public class GobalException {

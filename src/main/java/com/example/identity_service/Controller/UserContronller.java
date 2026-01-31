@@ -1,19 +1,21 @@
 package com.example.identity_service.Controller;
 
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.function.EntityResponse;
+
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.example.identity_service.Entity.User;
 import com.example.identity_service.Exception.ErrorCode;
 import com.example.identity_service.Service.UserService;
-import com.example.identity_service.dto.request.ApiRespone;
 import com.example.identity_service.dto.request.UserCreationRequest;
 import com.example.identity_service.dto.request.UserUpdateRequest;
+import com.example.identity_service.dto.respone.ApiRespone;
 import com.example.identity_service.dto.respone.UserRespone;
-import com.example.identity_service.dto.respone.UserUpdateRespone;
+
 
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -27,6 +29,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PutMapping;
 
 @RestController
+@Slf4j
 public class UserContronller {
     private UserService service;
 
@@ -40,17 +43,24 @@ public class UserContronller {
         apiRespone.setCode(ErrorCode.CREATEUSER_SUCCESS.getCode());
         apiRespone.setMessage(ErrorCode.CREATEUSER_SUCCESS.getMessage());
         apiRespone.setResult(service.createRequest(request));
-        
+
         return apiRespone;
     }
 
     @GetMapping("/users")
     public ResponseEntity<ApiRespone> getUsers() {
-        ApiRespone apiRespone = new ApiRespone<>();
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        log.info("Username: {}", authentication.getName());
+         authentication.getAuthorities().forEach(grateAuthority -> log.info(grateAuthority.getAuthority()));
+
         List<User> listUser = service.getUsers();
-        apiRespone.setCode(ErrorCode.GET_ALL_USER_SUCCESS.getCode());
-        apiRespone.setMessage(ErrorCode.GET_ALL_USER_SUCCESS.getMessage());
-        apiRespone.setResult(listUser);
+
+        ApiRespone apiRespone = new ApiRespone<>().builder()
+                .code(ErrorCode.GET_ALL_USER_SUCCESS.getCode())
+                .message(ErrorCode.GET_ALL_USER_SUCCESS.getMessage())
+                .result(listUser)
+                .build();
         return ResponseEntity.ok(apiRespone);
     }
 
@@ -60,7 +70,8 @@ public class UserContronller {
     }
 
     @PutMapping("/users/{id}")
-    public ResponseEntity<UserRespone> updateUser(@PathVariable("id") String id, @RequestBody UserUpdateRequest request) { // TODO:
+    public ResponseEntity<UserRespone> updateUser(@PathVariable("id") String id,
+            @RequestBody UserUpdateRequest request) { // TODO:
         // request
         return ResponseEntity.ok(service.updateUser(id, request));
     }
