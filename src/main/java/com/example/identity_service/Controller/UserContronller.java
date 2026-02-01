@@ -13,7 +13,6 @@ import com.example.identity_service.dto.request.UserUpdateRequest;
 import com.example.identity_service.dto.respone.ApiRespone;
 import com.example.identity_service.dto.respone.UserRespone;
 
-
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
@@ -52,9 +51,9 @@ public class UserContronller {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
 
         log.info("Username: {}", authentication.getName());
-         authentication.getAuthorities().forEach(grateAuthority -> log.info(grateAuthority.getAuthority()));
+        authentication.getAuthorities().forEach(grateAuthority -> log.info(grateAuthority.getAuthority()));
 
-        List<User> listUser = service.getUsers();
+        List<UserRespone> listUser = service.getUsers();
 
         ApiRespone apiRespone = new ApiRespone<>().builder()
                 .code(ErrorCode.GET_ALL_USER_SUCCESS.getCode())
@@ -81,4 +80,13 @@ public class UserContronller {
         service.deteleUser(id);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/myInfo")
+    public ApiRespone<UserRespone> getMyInfo() {
+        ApiRespone apiRespone = new ApiRespone<>().builder()
+                .result(service.getMyInfo())
+                .build();
+        return apiRespone;
+    }
+
 }

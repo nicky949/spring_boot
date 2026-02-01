@@ -1,6 +1,7 @@
 package com.example.identity_service.Exception;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -26,7 +27,7 @@ public class GobalException {
 
         apiRespone.setCode(errorCode.getCode());
         apiRespone.setMessage(errorCode.getMessage());
-        return ResponseEntity.badRequest().body(apiRespone);
+        return ResponseEntity.status(errorCode.getHttpStatus()).body(apiRespone);
     }
 
     @ExceptionHandler(value = Exception.class)
@@ -56,4 +57,17 @@ public class GobalException {
         apiRespone.setMessage(errorCode.getMessage());
         return ResponseEntity.badRequest().body(apiRespone);
     }
+
+    @ExceptionHandler(value = AccessDeniedException.class)
+    ResponseEntity<ApiRespone> handlinAccessDeniedException(AccessDeniedException acessDeniedException) {
+        ErrorCode errorCode = ErrorCode.UNAUTHORIZED;
+
+        return ResponseEntity.status(errorCode.getHttpStatus()).body(
+                ApiRespone.builder()
+                        .code(errorCode.getCode())
+                        .message(errorCode.getMessage())
+
+                        .build());
+    }
+
 }

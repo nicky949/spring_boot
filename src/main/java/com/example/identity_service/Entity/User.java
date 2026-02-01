@@ -30,9 +30,4 @@ public class User {
     private String lastName;
     private LocalDate dob;
     private Set<String> roles;
-
-    
-
-    
-
 }

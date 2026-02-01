@@ -3,6 +3,7 @@ package com.example.identity_service.Cofiguration;
 import java.util.HashSet;
 
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -22,7 +23,7 @@ public class ApplicationInitConfig {
         this.passwordEncoder = passwordEncoder;
     }
 
-
+    @Bean
     ApplicationRunner applicationRunner(UserRepository userRepository){
         return arg ->{
             if(userRepository.findByUsername("admin").isEmpty()){
